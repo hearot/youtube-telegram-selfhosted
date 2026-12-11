@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "youtube-telegram-selfhosted"
+version = "1.0.0"
+description = "Download videos, music and playlists from YouTube through a Telegram bot"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-telegram-bot>=22,<23",
+    # YouTube changes often, so that only the recent versions work.
+    "yt-dlp[default,deno]>=2026.12.6",
+]
+
+[project.scripts]
+youtube-telegram-selfhosted = "youtube_telegram_selfhosted.bot:main"
+youtube-telegram-selfhosted-downloader = "youtube_telegram_selfhosted.downloader:main"
+
+[project.urls]
+Repository = "https://github.com/hearot/youtube-telegram-selfhosted"
+
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "ruff>=0.17",
+]
+
+[tool.setuptools]
+packages = ["youtube_telegram_selfhosted"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]

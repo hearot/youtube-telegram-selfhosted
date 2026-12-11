@@ -1,0 +1,111 @@
+x-common: &common
+  image: youtube-telegram-selfhosted
+  build: .
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  volumes:
+    - socket:/run/downloader
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  # It talks to Telegram.
+  bot:
+    <<: *common
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?copy .env.example to .env and set BOT_TOKEN}
+      ALLOWED_USERS: ${ALLOWED_USERS:?copy .env.example to .env and set ALLOWED_USERS}
+      BOT_LANGUAGE: ${BOT_LANGUAGE:-it}
+      BOT_MODES: ${BOT_MODES:-both}
+      MAX_PLAYLIST_ITEMS: ${MAX_PLAYLIST_ITEMS:-150}
+      MAX_VIDEO_HEIGHT: ${MAX_VIDEO_HEIGHT:-720}
+      DOWNLOADER_SOCKET: /run/downloader/socket
+      REPLY_TO_STRANGERS: ${REPLY_TO_STRANGERS:-false}
+      ALLOW_GROUPS: ${ALLOW_GROUPS:-false}
+      READ_GROUP_MESSAGES: ${READ_GROUP_MESSAGES:-false}
+      BOT_NAME: ${BOT_NAME:-}
+      BOT_PHOTO: ${BOT_PHOTO:-}
+      # With the credentials of the server above, the bot uses it. Otherwise, it uses
+      # the official one, where files cannot be larger than 47 MiB.
+      TELEGRAM_API_URL: ${TELEGRAM_API_URL:-${TELEGRAM_API_ID:+http://telegram-bot-api:8081}}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-500}
+      TELEGRAM_API_FALLBACK: ${TELEGRAM_API_FALLBACK:-true}
+    depends_on:
+      - downloader
+    networks:
+      - bot
+      - telegram-bot-api
+    volumes:
+      - socket:/run/downloader
+      # Files are kept on the disk, since they may be large.
+      - bot-files:/tmp
+    mem_limit: 512m
+    pids_limit: 64
+
+  # The Telegram Bot API server, which lets bots send files up to 2000 MB. It only
+  # starts if it is given its credentials, and it does not depend on the bot: other bots
+  # on this machine may join the network telegram-bot-api and use it, too.
+  # https://github.com/hearot/telegram-bot-api-selfhosted
+  telegram-bot-api:
+    image: ghcr.io/hearot/telegram-bot-api-selfhosted:10.5@sha256:5340750f75cd3287942f25aa13e6c26bcf64872f8331480e18c24696b2ad0bc5
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # From https://my.telegram.org. Without them, the server does not start.
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID:-}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH:-}
+    volumes:
+      # The sessions of the bots, and the files on their way to Telegram.
+      - telegram-bot-api:/var/lib/telegram-bot-api
+    networks:
+      - telegram-bot-api
+    mem_limit: 1g
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # It talks to YouTube. It does not know the token of the bot.
+  downloader:
+    <<: *common
+    entrypoint: ["python", "-m", "youtube_telegram_selfhosted.downloader"]
+    command: ["/run/downloader/socket"]
+    networks:
+      - downloader
+    volumes:
+      - socket:/run/downloader
+      - downloader-files:/tmp
+    mem_limit: 1664m
+    pids_limit: 256
+    ulimits:
+      fsize: 2306867200 # in bytes, for each file: a bit more than 2000 MiB
+
+networks:
+  bot:
+  downloader:
+  # No port is published: only the containers in this network reach the server, and
+  # whoever reaches it only needs the token of a bot to use it.
+  telegram-bot-api:
+    name: telegram-bot-api
+
+volumes:
+  socket:
+  bot-files:
+  downloader-files:
+  telegram-bot-api:
+    name: telegram-bot-api
