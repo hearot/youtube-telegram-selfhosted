@@ -6,6 +6,8 @@
 
 **A Telegram bot that downloads videos, music and playlists from YouTube.**
 
+[![CI](https://img.shields.io/github/actions/workflow/status/hearot/youtube-telegram-selfhosted/ci.yml?branch=master&style=flat-square&label=CI)](https://github.com/hearot/youtube-telegram-selfhosted/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-3aa99f?style=flat-square)](./LICENSE)
+
 [Usage](#-usage) · [Self-hosting](#-self-hosting) · [Configuration](#%EF%B8%8F-configuration) · [Development](#%EF%B8%8F-development)
 
 </div>
@@ -47,10 +49,8 @@ Run **one instance per token**: Telegram rejects concurrent polling.
 
 ### Docker Compose
 
-Since this repository is private, use an account that may read it:
-
 ```sh
-git clone git@github.com:hearot/youtube-telegram-selfhosted.git
+git clone https://github.com/hearot/youtube-telegram-selfhosted.git
 cd youtube-telegram-selfhosted
 cp .env.example .env  # Then, set BOT_TOKEN and ALLOWED_USERS in .env
 docker compose up -d
@@ -74,8 +74,7 @@ The module runs the bot as a sandboxed systemd service. Each file is downloaded 
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    # The repository is private, so Nix needs an SSH key that may read it.
-    youtube-telegram-selfhosted.url = "git+ssh://git@github.com/hearot/youtube-telegram-selfhosted";
+    youtube-telegram-selfhosted.url = "github:hearot/youtube-telegram-selfhosted";
   };
 
   outputs = { nixpkgs, youtube-telegram-selfhosted, ... }: {
@@ -103,7 +102,7 @@ The token file contains nothing but the token, and the other one contains the Te
 Python 3.11 or later and [FFmpeg](https://ffmpeg.org) are required.
 
 ```sh
-git clone git@github.com:hearot/youtube-telegram-selfhosted.git
+git clone https://github.com/hearot/youtube-telegram-selfhosted.git
 cd youtube-telegram-selfhosted
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
@@ -216,6 +215,10 @@ uv pip compile --universal --generate-hashes --python-version 3.11 --upgrade pyp
 ```
 
 The Nix package takes the dependencies from nixpkgs: update them using `nix flake update`.
+
+## 📄 License
+
+Released under the [MIT License](./LICENSE). This project is not affiliated with YouTube or Telegram: their names are trademarks of their owners, and are here only to say what the bot works with.
 
 ---
 

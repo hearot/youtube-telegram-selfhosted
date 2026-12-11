@@ -7,6 +7,8 @@ name = "youtube-telegram-selfhosted"
 version = "1.0.0"
 description = "Download videos, music and playlists from YouTube through a Telegram bot"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "python-telegram-bot>=22,<23",

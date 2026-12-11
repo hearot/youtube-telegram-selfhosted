@@ -17,6 +17,7 @@ python3Packages.buildPythonApplication {
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
+      ../LICENSE
       ../README.md
       ../pyproject.toml
       (lib.fileset.fileFilter (file: file.hasExt "py") ../tests)
@@ -48,6 +49,7 @@ python3Packages.buildPythonApplication {
   meta = {
     inherit (project) description;
     homepage = project.urls.Repository;
+    license = lib.licenses.mit;
     mainProgram = "youtube-telegram-selfhosted";
   };
 }
